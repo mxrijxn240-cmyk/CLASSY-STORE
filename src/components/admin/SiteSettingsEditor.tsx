@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import { Field } from '@/components/FormField';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 import { publishSiteSettings, type SiteSettings } from '@/lib/siteSettings';
 
 export function SiteSettingsEditor({ settings, onSave, onClose }: { settings: SiteSettings; onSave: (settings: SiteSettings) => void; onClose: () => void }) {
@@ -39,7 +40,7 @@ export function SiteSettingsEditor({ settings, onSave, onClose }: { settings: Si
     {error && <p className="form-error">{error}</p>}
 
     <div className="settings-block"><p className="kicker">Brand</p><div className="form-fields">
-      <Field label="Logo image URL" value={draft.branding.logoUrl} onChange={(value) => setDraft((current) => ({ ...current, branding: { ...current.branding, logoUrl: value } }))} wide required />
+      <ImageUploadField label="Logo image" value={draft.branding.logoUrl} onChange={(value) => setDraft((current) => ({ ...current, branding: { ...current.branding, logoUrl: value } }))} required />
       <Field label="Primary brown" value={draft.theme.primary} onChange={(value) => setDraft((current) => ({ ...current, theme: { ...current.theme, primary: value } }))} required />
       <Field label="Light accent" value={draft.theme.primaryLight} onChange={(value) => setDraft((current) => ({ ...current, theme: { ...current.theme, primaryLight: value } }))} required />
       <Field label="Background brown" value={draft.theme.background} onChange={(value) => setDraft((current) => ({ ...current, theme: { ...current.theme, background: value } }))} required />
@@ -52,7 +53,7 @@ export function SiteSettingsEditor({ settings, onSave, onClose }: { settings: Si
       <Field label="Italic heading" value={draft.home.hero.titleAccent} onChange={(value) => updateHome('hero', 'titleAccent', value)} required />
       <Field label="Description" value={draft.home.hero.copy} onChange={(value) => updateHome('hero', 'copy', value)} wide required />
       <Field label="Button label" value={draft.home.hero.ctaLabel} onChange={(value) => updateHome('hero', 'ctaLabel', value)} required />
-      <Field label="Banner image URL" value={draft.home.hero.imageUrl} onChange={(value) => updateHome('hero', 'imageUrl', value)} wide required />
+      <ImageUploadField label="Banner image" value={draft.home.hero.imageUrl} onChange={(value) => updateHome('hero', 'imageUrl', value)} required />
     </div></div>
 
     <div className="settings-block"><p className="kicker">Home statement</p><div className="form-fields">
@@ -68,13 +69,13 @@ export function SiteSettingsEditor({ settings, onSave, onClose }: { settings: Si
       <Field label="Italic heading" value={draft.home.collection.titleAccent} onChange={(value) => updateHome('collection', 'titleAccent', value)} required />
       <Field label="Description" value={draft.home.collection.copy} onChange={(value) => updateHome('collection', 'copy', value)} wide required />
       <Field label="Button label" value={draft.home.collection.ctaLabel} onChange={(value) => updateHome('collection', 'ctaLabel', value)} required />
-      <Field label="Feature image URL" value={draft.home.collection.imageUrl} onChange={(value) => updateHome('collection', 'imageUrl', value)} wide required />
+      <ImageUploadField label="Feature image" value={draft.home.collection.imageUrl} onChange={(value) => updateHome('collection', 'imageUrl', value)} required />
     </div></div>
 
     {draft.home.collections.slice(0, 3).map((collection, index) => <div className="settings-block" key={collection.id}><p className="kicker">Collection {index + 1}</p><div className="form-fields">
       <Field label="Title" value={collection.title} onChange={(value) => updateCollection(index, 'title', value)} required />
       <Field label="Short description" value={collection.subtitle} onChange={(value) => updateCollection(index, 'subtitle', value)} required />
-      <Field label="Image URL" value={collection.imageUrl} onChange={(value) => updateCollection(index, 'imageUrl', value)} wide required />
+      <ImageUploadField label="Collection image" value={collection.imageUrl} onChange={(value) => updateCollection(index, 'imageUrl', value)} required />
     </div></div>)}
 
     <button className="button button-gold full" disabled={saving}>{saving ? 'Saving…' : 'Save website changes'} <Check size={14} /></button>
