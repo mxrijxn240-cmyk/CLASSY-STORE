@@ -41,12 +41,23 @@ export default function App() {
   const [site, setSite] = useState<SiteSettings>(defaultSiteSettings);
   const [shopCategory, setShopCategory] = useState<CollectionFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     // Ensure dark theme is applied permanently and clean up any past theme mode
     localStorage.removeItem('classy-theme');
     applySiteAppearance(site);
   }, [site]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    void client.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: admin } = await client.from('admins').select('user_id').eq('user_id', data.session.user.id).maybeSingle();
+      setIsAdmin(Boolean(admin));
+    });
+  }, []);
 
   useEffect(() => {
     void loadSiteSettings()
@@ -183,9 +194,9 @@ export default function App() {
             <button className={`nav-link ${view === 'collections' ? 'active' : ''}`} onClick={() => navigate('collections')}>
               Categories
             </button>
-            <button className={`nav-link ${view === 'admin' ? 'active' : ''}`} onClick={() => navigate('admin')}>
+            {isAdmin && <button className={`nav-link ${view === 'admin' ? 'active' : ''}`} onClick={() => navigate('admin')}>
               Admin
-            </button>
+            </button>}
           </nav>
 
           <div className="header-icons">
@@ -226,9 +237,9 @@ export default function App() {
           <button className={view === 'collections' ? 'active' : ''} onClick={() => navigate('collections')}>
             Categories
           </button>
-          <button className={view === 'admin' ? 'active' : ''} onClick={() => navigate('admin')}>
+          {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => navigate('admin')}>
             Admin
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -292,7 +303,7 @@ export default function App() {
 
       {/* Footer */}
       {view !== 'checkout' && view !== 'confirmation' && (
-        <Footer navigate={navigate} logoUrl={site.branding.logoUrl} />
+        <Footer navigate={navigate} logoUrl={site.branding.logoUrl} isAdmin={isAdmin} />
       )}
     </div>
   );
@@ -453,22 +464,25 @@ function Home({
 function ProductCardItem({
   product,
   openProduct,
+  addToCart,
 }: {
   product: Product;
   openProduct: (product: Product) => void;
-  addToCart?: (product: Product) => void;
+  addToCart: (product: Product) => void;
 }) {
+  const inStock = product.is_available && product.stock_quantity > 0;
   return (
     <article className="product-card-clean" onClick={() => openProduct(product)}>
       <div className="product-card-image">
         <img src={product.image_url} alt={product.name} loading="lazy" />
       </div>
       <div className="product-card-body">
-        <span className="card-scale">{categoryLabel(product.category)} • {product.scale}</span>
+        <span className="card-scale">{categoryLabel(product.category)} - {product.scale}</span>
         <h3 className="card-title">{product.name}</h3>
-        <div className="card-footer">
-          <span className="card-price">{money(product.price)}</span>
-          <span className="card-arrow"><ArrowRight size={15} /></span>
+        <span className="card-price">{money(product.price)}</span>
+        <div className="product-card-actions">
+          <button type="button" className="card-view-button" onClick={(event) => { event.stopPropagation(); openProduct(product); }}>View Product</button>
+          <button type="button" className="card-add-button" onClick={(event) => { event.stopPropagation(); addToCart(product); }} disabled={!inStock}>Add to Cart</button>
         </div>
       </div>
     </article>
@@ -1213,7 +1227,7 @@ function Confirmation({ order, navigate }: { order: Order; navigate: (view: View
 /* =========================================================================
    FOOTER
    ========================================================================= */
-function Footer({ navigate, logoUrl }: { navigate: (view: View) => void; logoUrl: string }) {
+function Footer({ navigate, logoUrl, isAdmin }: { navigate: (view: View) => void; logoUrl: string; isAdmin: boolean }) {
   return (
     <footer className="site-footer-clean">
       <div className="container-lux">
@@ -1231,7 +1245,7 @@ function Footer({ navigate, logoUrl }: { navigate: (view: View) => void; logoUrl
               <li><button onClick={() => navigate('home')}>Home</button></li>
               <li><button onClick={() => navigate('shop')}>Products</button></li>
               <li><button onClick={() => navigate('collections')}>Categories</button></li>
-              <li><button onClick={() => navigate('admin')}>Admin</button></li>
+              {isAdmin && <li><button onClick={() => navigate('admin')}>Admin</button></li>}
             </ul>
           </div>
 
