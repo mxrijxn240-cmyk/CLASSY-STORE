@@ -1284,6 +1284,7 @@ function Footer({ navigate, logoUrl, isAdmin }: { navigate: (view: View) => void
                   Instagram (@classy07._)
                 </a>
               </li>
+              <li><button onClick={() => navigate('admin')}>Admin</button></li>
               <li>
                 <span style={{ color: 'var(--text-dim)', fontSize: '13px' }}>Kerala, India</span>
               </li>

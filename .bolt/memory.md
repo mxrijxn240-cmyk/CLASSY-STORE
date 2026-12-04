@@ -23,7 +23,8 @@
 
 - Scope is strictly customer-facing UI: database, auth, checkout, product data, and Products page design must not change.
 - Admin link hidden from all customers in nav and footer; visible only to logged-in admins via a null-safe conditional.
-- Prior regression (fixed): the admin-link visibility check ran only once on mount, so it could go stale after sign-in/out; fixed by mirroring the existing session/auth state listener so the link updates reactively.
+- Footer now contains an "Admin" link next to the Support link, opening `/admin`. It follows the same admin-visibility rule (hidden from customers, shown to logged-in admins).
+- Prior regression (fixed): the admin-link visibility check ran only once on mount, so it could go stale after sign-in/out; fixed by mirroring the existing session/auth state listener so the link updates reactively — this listener now also covers the footer link.
 - Route blocking was never added — `/admin` remains accessible to admins; gating is link-visibility + in-page denial message only.
 - Type-check and production build pass after changes.
 
@@ -31,4 +32,4 @@
 
 - "View Product" assumed to navigate to an existing product detail route; detail page styling not yet aligned with the new card palette.
 - Mobile behavior tested only for 360–430px; other breakpoints untested.
-- Direct `/admin` navigation by non-admins now shows an "Access denied" message; deeper authorization is assumed handled by the existing `admins.user_id` check and auth layer.
+- Direct `/admin` navigation by non-admins shows an "Access denied" message; deeper authorization is assumed handled by the existing `admins.user_id` check and auth layer.
