@@ -42,7 +42,7 @@ export default function AdminPage() {
     return (
       <main className="empty-page">
         <p className="kicker">CLASSY workspace</p>
-        <h1>No store <em>access.</em></h1>
+        <h1>Access <em>denied.</em></h1>
         <p className="confirmation-copy">This account is not set up as a store administrator.</p>
         <button className="button button-gold" onClick={() => void supabase?.auth.signOut()}>Sign out</button>
       </main>

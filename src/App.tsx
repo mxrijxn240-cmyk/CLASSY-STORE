@@ -52,11 +52,24 @@ export default function App() {
   useEffect(() => {
     const client = supabase;
     if (!client) return;
-    void client.auth.getSession().then(async ({ data }) => {
-      if (!data.session) return;
-      const { data: admin } = await client.from('admins').select('user_id').eq('user_id', data.session.user.id).maybeSingle();
-      setIsAdmin(Boolean(admin));
+    let active = true;
+    const resolveAdmin = async (session: { user: { id: string } } | null) => {
+      if (!session) {
+        if (active) setIsAdmin(false);
+        return;
+      }
+      const { data } = await client.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+      if (active) setIsAdmin(data !== null);
+    };
+
+    void client.auth.getSession().then(({ data }) => resolveAdmin(data.session));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => void resolveAdmin(session), 0);
     });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
