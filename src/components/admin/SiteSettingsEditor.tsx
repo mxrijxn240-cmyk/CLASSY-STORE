@@ -72,7 +72,7 @@ export function SiteSettingsEditor({ settings, onSave, onClose }: { settings: Si
       <ImageUploadField label="Feature image" value={draft.home.collection.imageUrl} onChange={(value) => updateHome('collection', 'imageUrl', value)} required />
     </div></div>
 
-    {draft.home.collections.slice(0, 3).map((collection, index) => <div className="settings-block" key={collection.id}><p className="kicker">Collection {index + 1}</p><div className="form-fields">
+    {draft.home.collections.map((collection, index) => <div className="settings-block" key={collection.id}><p className="kicker">Collection {index + 1}</p><div className="form-fields">
       <Field label="Title" value={collection.title} onChange={(value) => updateCollection(index, 'title', value)} required />
       <Field label="Short description" value={collection.subtitle} onChange={(value) => updateCollection(index, 'subtitle', value)} required />
       <ImageUploadField label="Collection image" value={collection.imageUrl} onChange={(value) => updateCollection(index, 'imageUrl', value)} required />

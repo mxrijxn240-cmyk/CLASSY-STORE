@@ -113,8 +113,8 @@ export function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
 
       {tab === 'settings' ? (
         <div className="admin-list settings-preview">
-          <div className="settings-preview-intro"><p className="kicker">Live storefront</p><h2>Collections</h2><p>These three sections appear on the second page of your website.</p></div>
-          {siteSettings.home.collections.slice(0, 3).map((collection) => <div className="admin-row" key={collection.id}><img src={collection.imageUrl} alt="" /><div><strong>{collection.title}</strong><span>{collection.subtitle}</span></div><button onClick={() => setEditingSettings(true)}>Edit</button></div>)}
+          <div className="settings-preview-intro"><p className="kicker">Live storefront</p><h2>Collections</h2><p>These four sections appear on the second page of your website.</p></div>
+          {siteSettings.home.collections.map((collection) => <div className="admin-row" key={collection.id}><img src={collection.imageUrl} alt="" /><div><strong>{collection.title}</strong><span>{collection.subtitle}</span></div><button onClick={() => setEditingSettings(true)}>Edit</button></div>)}
         </div>
       ) : tab === 'products' ? (
         <div className="admin-list">

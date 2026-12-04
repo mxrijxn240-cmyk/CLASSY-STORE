@@ -4,7 +4,11 @@ import { Field } from '@/components/FormField';
 import type { Category, Product } from '@/lib/store';
 import { productPhotoTypes, uploadPublicImage, validateImageFile } from '@/lib/imageUpload';
 
-const categories: Category[] = ['Frame', 'Car Frame', 'Diecast Car'];
+const categories: { value: Category; label: string }[] = [
+  { value: 'Diecast Car', label: 'Detailed Metal Cars' },
+  { value: 'Car Frame', label: 'Car Wall Frames' },
+  { value: 'Frame', label: 'Car Art & Panels' },
+];
 
 export function emptyProduct(): Product {
   return {
@@ -94,7 +98,7 @@ export function ProductEditor({ product, isNew, onSave, onClose }: { product: Pr
           <label className="field">
             <span>Category *</span>
             <select value={draft.category} onChange={(event) => update('category', event.target.value as Category)}>
-              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              {categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
             </select>
           </label>
           <Field label="Stock quantity" type="number" value={String(draft.stock_quantity)} onChange={(value) => update('stock_quantity', Number(value))} required />
