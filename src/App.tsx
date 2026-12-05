@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { 
   ArrowRight, Check, ChevronLeft, Menu, Minus, Plus, Search, 
-  ShoppingBag, Trash2, X, Shield, Box, MessageCircle
+  ShoppingBag, Trash2, X, MessageCircle
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import AdminPage from '@/components/admin/AdminPage';
@@ -366,8 +366,8 @@ function Home({
               Handcrafted 1:18 diecast metal cars and luxury 3D wall display frames designed for automotive enthusiasts.
             </p>
             <div className="hero-buttons">
-              <button className="btn-gold" onClick={() => navigate('shop')}>
-                Explore Collection <ArrowRight size={14} />
+              <button className="btn-hero-primary" onClick={() => navigate('shop')}>
+                Explore Collection <ArrowRight size={16} />
               </button>
               <button className="btn-outline" onClick={() => openCollection('Car Frame')}>
                 Wall Frames
@@ -377,35 +377,6 @@ function Home({
               <span>✦ Solid Diecast Metal</span>
               <span>✦ Opening Doors</span>
               <span>✦ Safe All-India Delivery</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Simple 3-Point Benefits Bar */}
-      <section className="perks-bar">
-        <div className="container-lux">
-          <div className="perks-grid">
-            <div className="perk-item">
-              <Box size={20} />
-              <div>
-                <strong>Solid Metal Diecast</strong>
-                <span>Heavy alloy bodies with functional doors & steering</span>
-              </div>
-            </div>
-            <div className="perk-item">
-              <Shield size={20} />
-              <div>
-                <strong>Safe Delivery Across India</strong>
-                <span>Rigid multi-layer foam packaging guaranteed against damage</span>
-              </div>
-            </div>
-            <div className="perk-item">
-              <MessageCircle size={20} />
-              <div>
-                <strong>Direct WhatsApp Support</strong>
-                <span>Instant replies, live photos, and custom frame requests</span>
-              </div>
             </div>
           </div>
         </div>
@@ -568,6 +539,7 @@ function Shop({
   openProduct,
   addToCart,
   initialCategory = 'All',
+  navigate,
   searchQuery,
   setSearchQuery,
 }: {
@@ -605,6 +577,14 @@ function Shop({
   return (
     <main className="section-lux">
       <div className="container-lux">
+        <button
+          className="btn-outline"
+          onClick={() => navigate('home')}
+          style={{ marginBottom: '28px', padding: '8px 16px', fontSize: '12px' }}
+        >
+          <ChevronLeft size={14} /> Back to Home
+        </button>
+
         <div style={{ marginBottom: '32px' }}>
           <span className="kicker">Catalog</span>
           <h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>

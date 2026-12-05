@@ -450,6 +450,31 @@ h1, h2, h3, h4 {
   display: inline-block;
 }
 
+.btn-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  height: 56px;
+  background: #DB9F75;
+  color: #3E2411;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  padding: 0 28px;
+  border-radius: 6px;
+  border: 1px solid #DB9F75;
+  box-shadow: 0 6px 18px rgba(219, 159, 117, 0.28);
+  transition: all 0.2s ease;
+}
+.btn-hero-primary:hover {
+  background: #E8B48F;
+  border-color: #E8B48F;
+  box-shadow: 0 8px 22px rgba(219, 159, 117, 0.36);
+}
+
 .hero-subtext {
   color: var(--text-muted);
   font-size: clamp(15px, 1.8vw, 17px);
@@ -528,22 +553,30 @@ h1, h2, h3, h4 {
 
   .hero-buttons {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     width: 100%;
   }
 
-  .hero-buttons .btn-gold,
-  .hero-buttons .btn-outline {
-    height: 44px;
+  .hero-buttons .btn-hero-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    height: 56px;
     padding: 0 12px;
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 700;
     white-space: nowrap;
     border-radius: 4px;
   }
 
   .hero-buttons .btn-outline {
+    height: 56px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: 4px;
     background: rgba(37, 55, 69, 0.6);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
