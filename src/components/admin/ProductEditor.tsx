@@ -36,22 +36,43 @@ export function ProductEditor({ product, isNew, onSave, onClose }: { product: Pr
 
   const update = <K extends keyof Product>(key: K, value: Product[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
-  const uploadPhoto = async (file: File) => {
-    const problem = validateImageFile(file, productPhotoTypes);
-    if (problem) {
-      setError(problem);
-      return;
-    }
+  const photos = Array.from(new Set([draft.image_url, ...draft.gallery_urls].filter(Boolean)));
+
+  const uploadPhotos = async (files: FileList) => {
     setUploading(true);
     setError('');
-    try {
-      const url = await uploadPublicImage('product-images', file);
-      setDraft((current) => ({ ...current, image_url: url, gallery_urls: [url] }));
-    } catch {
-      setError('The photo could not be uploaded. Please try again.');
-    } finally {
-      setUploading(false);
+    const uploaded: string[] = [];
+    for (const file of Array.from(files)) {
+      const problem = validateImageFile(file, productPhotoTypes);
+      if (problem) {
+        setError(problem);
+        continue;
+      }
+      try {
+        uploaded.push(await uploadPublicImage('product-images', file));
+      } catch {
+        setError('Some photos could not be uploaded. Please try again.');
+      }
     }
+    if (uploaded.length) {
+      setDraft((current) => ({
+        ...current,
+        gallery_urls: [...current.gallery_urls, ...uploaded],
+        image_url: current.image_url || uploaded[0],
+      }));
+    }
+    setUploading(false);
+  };
+
+  const removePhoto = (url: string) => {
+    setDraft((current) => {
+      const gallery = current.gallery_urls.filter((item) => item !== url);
+      return {
+        ...current,
+        gallery_urls: gallery,
+        image_url: current.image_url === url ? (gallery[0] ?? '') : current.image_url,
+      };
+    });
   };
 
   const submit = async (event: FormEvent) => {
@@ -70,7 +91,7 @@ export function ProductEditor({ product, isNew, onSave, onClose }: { product: Pr
     }
     setSaving(true);
     setError('');
-    const saved = await onSave({ ...draft, name: draft.name.trim(), price: Number(draft.price), stock_quantity: Number(draft.stock_quantity) });
+    const saved = await onSave({ ...draft, name: draft.name.trim(), price: Number(draft.price), stock_quantity: Number(draft.stock_quantity), image_url: photos[0] ?? '', gallery_urls: photos });
     setSaving(false);
     if (!saved) setError('Could not save. Please try again.');
   };
@@ -84,14 +105,27 @@ export function ProductEditor({ product, isNew, onSave, onClose }: { product: Pr
         {error && <p className="form-error">{error}</p>}
         <div className="form-fields">
           <div className="field wide">
-            <span>Product photo</span>
-            <div className="admin-row">
-              {draft.image_url ? <img src={draft.image_url} alt="" /> : <span>No photo yet</span>}
-              <label className="button">
-                <Upload size={14} /> {uploading ? 'Uploading…' : 'Choose photo'}
-                <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPhoto(file); event.target.value = ''; }} />
-              </label>
-            </div>
+            <span>Product photos</span>
+            {photos.length > 0 ? (
+              <div className="admin-photo-grid">
+                {photos.map((url, index) => (
+                  <div className="admin-photo-item" key={url}>
+                    <img src={url} alt="" />
+                    {index === 0 && <span className="admin-photo-cover">Cover</span>}
+                    <button type="button" className="admin-photo-remove" onClick={() => removePhoto(url)} aria-label="Remove photo">
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <span>No photos yet</span>
+            )}
+            <label className="button">
+              <Upload size={14} /> {uploading ? 'Uploading…' : 'Add photos'}
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden disabled={uploading} onChange={(event) => { const files = event.target.files; if (files?.length) void uploadPhotos(files); event.target.value = ''; }} />
+            </label>
+            <span className="field-hint">The first photo is the cover shown in the shop. You can add several and remove any of them.</span>
           </div>
           <Field label="Product name" value={draft.name} onChange={(value) => update('name', value)} wide required />
           <Field label="Price (₹)" type="number" value={String(draft.price)} onChange={(value) => update('price', Number(value))} required />

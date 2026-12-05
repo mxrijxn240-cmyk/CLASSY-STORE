@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { 
   ArrowRight, Check, ChevronLeft, Menu, Minus, Plus, Search, 
   ShoppingBag, Trash2, X, MessageCircle
@@ -699,12 +699,18 @@ function ProductPage({
   addToCart: (product: Product, quantity?: number) => void;
   navigate: (view: View) => void;
 }) {
-  const [activeImage, setActiveImage] = useState(product.image_url);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const images = useMemo(() => {
     const list = [product.image_url, ...(product.gallery_urls || [])];
-    return Array.from(new Set(list));
+    return Array.from(new Set(list.filter(Boolean)));
   }, [product]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [product.id]);
+
+  const swipeStart = useRef<number | null>(null);
 
   const productWhatsappMsg = `Hello CLASSY, I would like to order: *${product.name}* (${money(product.price)}). Is this available to ship?`;
 
@@ -722,8 +728,25 @@ function ProductPage({
         <div className="product-view-layout">
           {/* Gallery Sticky */}
           <div className="gallery-sticky">
-            <div className="main-image-frame">
-              <img src={activeImage} alt={product.name} />
+            <div
+              className="main-image-frame swipeable"
+              onTouchStart={(event) => { swipeStart.current = event.touches[0].clientX; }}
+              onTouchEnd={(event) => {
+                if (swipeStart.current === null || images.length < 2) return;
+                const delta = event.changedTouches[0].clientX - swipeStart.current;
+                if (Math.abs(delta) > 40) {
+                  setActiveIndex((current) => {
+                    const next = delta < 0 ? current + 1 : current - 1;
+                    return (next + images.length) % images.length;
+                  });
+                }
+                swipeStart.current = null;
+              }}
+            >
+              <img src={images[activeIndex] ?? product.image_url} alt={product.name} />
+              {images.length > 1 && (
+                <span className="gallery-counter">{activeIndex + 1} / {images.length}</span>
+              )}
             </div>
 
             {images.length > 1 && (
@@ -731,8 +754,8 @@ function ProductPage({
                 {images.map((imgUrl, i) => (
                   <button
                     key={i}
-                    className={`thumb-btn ${activeImage === imgUrl ? 'active' : ''}`}
-                    onClick={() => setActiveImage(imgUrl)}
+                    className={`thumb-btn ${activeIndex === i ? 'active' : ''}`}
+                    onClick={() => setActiveIndex(i)}
                   >
                     <img src={imgUrl} alt="" />
                   </button>
