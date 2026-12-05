@@ -343,6 +343,14 @@ function Home({
   const hero = home?.hero ?? defaultSiteSettings.home.hero;
   const collection = home?.collection ?? defaultSiteSettings.home.collection;
   const featured = products.slice(0, 4);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 768px)');
+    const update = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   return (
     <main>
@@ -366,7 +374,10 @@ function Home({
               Handcrafted 1:18 diecast metal cars and luxury 3D wall display frames designed for automotive enthusiasts.
             </p>
             <div className="hero-buttons">
-              <button className="btn-hero-primary" onClick={() => navigate('shop')}>
+              <button
+                className="btn-hero-primary"
+                onClick={() => (isMobile ? navigate('collections') : navigate('shop'))}
+              >
                 Explore Collection <ArrowRight size={16} />
               </button>
               <button className="btn-outline" onClick={() => openCollection('Car Frame')}>
