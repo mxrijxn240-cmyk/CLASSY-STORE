@@ -341,8 +341,14 @@ function Home({
   home: HomeSettings;
 }) {
   const hero = home?.hero ?? defaultSiteSettings.home.hero;
-  const collection = home?.collection ?? defaultSiteSettings.home.collection;
-  const featured = products.slice(0, 4);
+  const collections = home?.collections ?? defaultSiteSettings.home.collections;
+  const featuredIds = home?.featuredProductIds ?? [];
+  const frameSlides = home?.frameSlides?.length ? home.frameSlides : ['/images/WhatsApp_Image_2026-11-04_at_7.03.42_PM.jpeg'];
+  const featured = featuredIds.length
+    ? featuredIds
+        .map((id) => products.find((product) => product.id === id))
+        .filter((product): product is Product => Boolean(product))
+    : products.filter((product) => product.is_featured);
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
 
   useEffect(() => {
@@ -377,35 +383,6 @@ function Home({
         </div>
       </section>
 
-      {/* Shop by Categories — brand grid */}
-      <section className="section-lux home-categories">
-        <div className="container-lux">
-          <div className="section-header">
-            <div>
-              <span className="kicker">Browse</span>
-              <h2>Shop by Categories</h2>
-            </div>
-          </div>
-          <div className="collections-grid-clean home-category-grid">
-            {(home?.collections ?? defaultSiteSettings.home.collections).map((col, index) => (
-              <div
-                key={col.id}
-                className="category-card"
-                onClick={() => openCollection((['Diecast Car', 'Car Frame', 'Featured', 'Frame'] as CollectionFilter[])[index % 4])}
-              >
-                <div className="category-card-img">
-                  <img src={col.imageUrl} alt={col.title} />
-                </div>
-                <div className="category-card-body">
-                  <h3>{col.title}</h3>
-                  <p>{col.subtitle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Featured Collection Slideshow */}
       <section className="section-lux home-slideshow-section">
         <div className="container-lux">
@@ -427,6 +404,48 @@ function Home({
         </div>
       </section>
 
+      {/* Shop by Categories — brand grid */}
+      <section className="section-lux home-categories">
+        <div className="container-lux">
+          <div className="section-header">
+            <div>
+              <span className="kicker">Browse</span>
+              <h2>Shop by Categories</h2>
+            </div>
+          </div>
+          <div className="collections-grid-clean home-category-grid">
+            {collections.map((col, index) => (
+              <div
+                key={col.id}
+                className="category-card"
+                onClick={() => openCollection((['Diecast Car', 'Car Frame', 'Featured', 'Frame'] as CollectionFilter[])[index % 4])}
+              >
+                <div className="category-card-img">
+                  <img src={col.imageUrl} alt={col.title} />
+                </div>
+                <div className="category-card-body">
+                  <h3>{col.title}</h3>
+                  <p>{col.subtitle}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Custom Wall Frames Slideshow */}
+      <section className="section-lux frame-slideshow-section">
+        <div className="container-lux">
+          <div className="section-header">
+            <div>
+              <span className="kicker">Custom Wall Frames</span>
+              <h2>Custom Wall Frames</h2>
+            </div>
+          </div>
+          <FrameSlideshow slides={frameSlides} />
+        </div>
+      </section>
+
       {/* Model Request CTA */}
       <section className="section-lux request-hunt-section">
         <div className="container-lux">
@@ -440,37 +459,6 @@ function Home({
             >
               <MessageCircle size={16} /> Request on WhatsApp
             </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Signature Wall Frame Spotlight */}
-      <section className="section-lux" style={{ paddingTop: 0 }}>
-        <div className="container-lux">
-          <div className="spotlight-box">
-            <div className="spotlight-media">
-              <img src={collection.imageUrl} alt="Car Wall Display Frame" />
-            </div>
-            <div className="spotlight-content">
-              <span className="kicker">Signature Piece</span>
-              <h2>Wall Display Frames</h2>
-              <p>
-                Turn automotive legends into architectural wall art. Real precision-detailed miniature cars mounted inside deep premium shadow frames.
-              </p>
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <button className="btn-hero-primary" onClick={() => navigate('collections')}>
-                  Explore Collection <ArrowRight size={16} />
-                </button>
-                <a
-                  href={whatsappLink('Hello CLASSY, I would like to order or ask about custom car wall frames!')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-whatsapp-minimal"
-                >
-                  <MessageCircle size={15} /> Custom Inquiries
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -529,6 +517,50 @@ function FeaturedSlideshow({
       {pages > 1 && (
         <div className="slideshow-dots">
           {Array.from({ length: pages }).map((_, i) => (
+            <button
+              key={i}
+              className={`slideshow-dot ${i === page ? 'active' : ''}`}
+              onClick={() => setPage(i)}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================================
+   CUSTOM WALL FRAMES SLIDESHOW (auto-advances, pauses on touch)
+   ========================================================================= */
+function FrameSlideshow({ slides }: { slides: string[] }) {
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setPage(0);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (paused || slides.length < 2) return;
+    const timer = window.setInterval(() => setPage((current) => (current + 1) % slides.length), 3000);
+    return () => window.clearInterval(timer);
+  }, [paused, slides.length]);
+
+  if (!slides.length) return null;
+
+  return (
+    <div
+      className="frame-slideshow"
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      <div className="frame-slide" key={page}>
+        <img src={slides[page]} alt="Custom wall frame" />
+      </div>
+      {slides.length > 1 && (
+        <div className="slideshow-dots">
+          {slides.map((_, i) => (
             <button
               key={i}
               className={`slideshow-dot ${i === page ? 'active' : ''}`}

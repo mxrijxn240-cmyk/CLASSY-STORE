@@ -4,10 +4,11 @@ import { supabase } from '@/lib/supabase';
 import { money, orderStatuses, type Order, type OrderItem, type Product } from '@/lib/store';
 import { ProductEditor, emptyProduct } from '@/components/admin/ProductEditor';
 import { SiteSettingsEditor } from '@/components/admin/SiteSettingsEditor';
+import { HomePageEditor } from '@/components/admin/HomePageEditor';
 import { defaultSiteSettings, loadSiteSettings, type SiteSettings } from '@/lib/siteSettings';
 
 type Editing = { product: Product; isNew: boolean } | null;
-type AdminTab = 'products' | 'orders' | 'settings';
+type AdminTab = 'products' | 'orders' | 'settings' | 'home';
 
 export function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
   const [tab, setTab] = useState<AdminTab>('products');
@@ -104,6 +105,7 @@ export function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
       <div className="admin-tabs">
         <button className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>Products ({products.length})</button>
         <button className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Orders ({orders.length})</button>
+        <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}>Home Page</button>
         <button className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>Collections</button>
         {tab === 'products' && <button className="admin-add" onClick={() => setEditing({ product: emptyProduct(), isNew: true })}>Add product <Plus size={13} /></button>}
         {tab === 'settings' && <button className="admin-add" onClick={() => setEditingSettings(true)}>Edit website</button>}
@@ -111,7 +113,13 @@ export function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
       </div>
       {message && <p className="checkout-intro"><Check size={14} /> {message}</p>}
 
-      {tab === 'settings' ? (
+      {tab === 'home' ? (
+        <HomePageEditor
+          settings={siteSettings}
+          products={products}
+          onSaved={setSiteSettings}
+        />
+      ) : tab === 'settings' ? (
         <div className="admin-list settings-preview">
           <div className="settings-preview-intro"><p className="kicker">Live storefront</p><h2>Collections</h2><p>These four sections appear on the second page of your website.</p></div>
           {siteSettings.home.collections.map((collection) => <div className="admin-row" key={collection.id}><img src={collection.imageUrl} alt="" /><div><strong>{collection.title}</strong><span>{collection.subtitle}</span></div><button onClick={() => setEditingSettings(true)}>Edit</button></div>)}

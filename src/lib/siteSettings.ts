@@ -56,6 +56,8 @@ export type HomeSettings = {
   };
   banner: { enabled: boolean; message: string; linkLabel: string };
   collections: CollectionSetting[];
+  featuredProductIds: string[];
+  frameSlides: string[];
   editTitle: string;
   justInTitle: string;
 };
@@ -121,6 +123,8 @@ export const defaultSiteSettings: SiteSettings = {
     ],
     editTitle: 'Popular Cars & Frames',
     justInTitle: 'Fresh Stock',
+    featuredProductIds: [],
+    frameSlides: ['/images/WhatsApp_Image_2026-11-04_at_7.03.42_PM.jpeg'],
   },
 };
 
