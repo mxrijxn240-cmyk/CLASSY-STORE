@@ -433,8 +433,8 @@ function Home({
                 Turn automotive legends into architectural wall art. Real precision-detailed miniature cars mounted inside deep premium shadow frames.
               </p>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <button className="btn-gold" onClick={() => openCollection('Car Frame')}>
-                  Explore Wall Frames <ArrowRight size={14} />
+                <button className="btn-hero-primary" onClick={() => navigate('collections')}>
+                  Explore Collection <ArrowRight size={16} />
                 </button>
                 <a
                   href={whatsappLink('Hello CLASSY, I would like to order or ask about custom car wall frames!')}
