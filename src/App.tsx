@@ -354,47 +354,60 @@ function Home({
 
   return (
     <main>
-      {/* Clean, Spacious Luxury Hero */}
+      {/* Cinematic Hero — headline blended into the image bottom */}
       <section className="hero-clean">
         <div className="hero-bg">
           <img src={hero.imageUrl} alt="Detailed miniature sports cars and frames" />
         </div>
-        <div className="hero-scrim" />
+        <div className="hero-scrim hero-scrim-soft" />
 
-        <div className="container-lux hero-container">
-          <div className="hero-body">
+        <div className="container-lux hero-container hero-container-bottom">
+          <div className="hero-body hero-body-blend">
             <div className="hero-kicker-badge">
               <span className="badge-glow-dot" />
               <span>Collector Grade Miniatures</span>
             </div>
-            <h1 className="hero-headline">
+            <h1 className="hero-headline hero-headline-blend">
               Precision in <span className="gold-text-glow">Every Scale.</span>
             </h1>
-            <p className="hero-subtext">
-              Handcrafted 1:18 diecast metal cars and luxury 3D wall display frames designed for automotive enthusiasts.
+            <p className="hero-subtext hero-subtext-soft">
+              Diecast cars and wall frames for collectors.
             </p>
-            <div className="hero-buttons">
-              <button
-                className="btn-hero-primary"
-                onClick={() => (isMobile ? navigate('collections') : navigate('shop'))}
-              >
-                Explore Collection <ArrowRight size={16} />
-              </button>
-              <button className="btn-outline" onClick={() => openCollection('Car Frame')}>
-                Wall Frames
-              </button>
-            </div>
-            <div className="hero-micro-spec">
-              <span>✦ Solid Diecast Metal</span>
-              <span>✦ Opening Doors</span>
-              <span>✦ Safe All-India Delivery</span>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Collection Grid */}
-      <section className="section-lux">
+      {/* Shop by Categories — brand grid */}
+      <section className="section-lux home-categories">
+        <div className="container-lux">
+          <div className="section-header">
+            <div>
+              <span className="kicker">Browse</span>
+              <h2>Shop by Categories</h2>
+            </div>
+          </div>
+          <div className="collections-grid-clean home-category-grid">
+            {(home?.collections ?? defaultSiteSettings.home.collections).map((col, index) => (
+              <div
+                key={col.id}
+                className="category-card"
+                onClick={() => openCollection((['Diecast Car', 'Car Frame', 'Featured', 'Frame'] as CollectionFilter[])[index % 4])}
+              >
+                <div className="category-card-img">
+                  <img src={col.imageUrl} alt={col.title} />
+                </div>
+                <div className="category-card-body">
+                  <h3>{col.title}</h3>
+                  <p>{col.subtitle}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Collection Slideshow */}
+      <section className="section-lux home-slideshow-section">
         <div className="container-lux">
           <div className="section-header">
             <div>
@@ -405,16 +418,28 @@ function Home({
               View All ({products.length}) <ArrowRight size={14} />
             </button>
           </div>
+          <FeaturedSlideshow
+            products={featured}
+            isMobile={isMobile}
+            openProduct={openProduct}
+            addToCart={addToCart}
+          />
+        </div>
+      </section>
 
-          <div className="products-grid">
-            {featured.map((product) => (
-              <ProductCardItem
-                key={product.id}
-                product={product}
-                openProduct={openProduct}
-                addToCart={addToCart}
-              />
-            ))}
+      {/* Model Request CTA */}
+      <section className="section-lux request-hunt-section">
+        <div className="container-lux">
+          <div className="request-hunt-box">
+            <h2>Can't find your model? Request it, we'll hunt it down</h2>
+            <a
+              href={whatsappLink("Hi, I'm looking for this model:")}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-whatsapp-minimal"
+            >
+              <MessageCircle size={16} /> Request on WhatsApp
+            </a>
           </div>
         </div>
       </section>
@@ -450,6 +475,70 @@ function Home({
         </div>
       </section>
     </main>
+  );
+}
+
+/* =========================================================================
+   FEATURED COLLECTION SLIDESHOW (auto-advances, pauses on touch)
+   ========================================================================= */
+function FeaturedSlideshow({
+  products,
+  isMobile,
+  openProduct,
+  addToCart,
+}: {
+  products: Product[];
+  isMobile: boolean;
+  openProduct: (product: Product) => void;
+  addToCart: (product: Product) => void;
+}) {
+  const perView = isMobile ? 1 : 2;
+  const pages = Math.max(1, Math.ceil(products.length / perView));
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setPage(0);
+  }, [products.length, perView]);
+
+  useEffect(() => {
+    if (paused || pages < 2) return;
+    const timer = window.setInterval(() => setPage((current) => (current + 1) % pages), 3000);
+    return () => window.clearInterval(timer);
+  }, [paused, pages]);
+
+  if (!products.length) return null;
+  const visible = products.slice(page * perView, page * perView + perView);
+
+  return (
+    <div
+      className="slideshow-wrap"
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      <div className={`slideshow-track ${perView === 1 ? 'single' : ''}`} key={`${page}-${perView}`}>
+        {visible.map((product) => (
+          <ProductCardItem
+            key={product.id}
+            product={product}
+            openProduct={openProduct}
+            addToCart={addToCart}
+          />
+        ))}
+      </div>
+      {pages > 1 && (
+        <div className="slideshow-dots">
+          {Array.from({ length: pages }).map((_, i) => (
+            <button
+              key={i}
+              className={`slideshow-dot ${i === page ? 'active' : ''}`}
+              onClick={() => setPage(i)}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -1260,7 +1349,7 @@ function Footer({ navigate, logoUrl, isAdmin }: { navigate: (view: View) => void
       <div className="container-lux">
         <div className="footer-columns-clean">
           <div className="footer-brand-side">
-            <img src={logoUrl} alt="CLASSY" />
+            <img src={logoUrl} alt="CLASSY" className="blend-logo" />
             <p>
               Premium miniature diecast scale models and custom shadow-box wall frames. Safe express shipping across India.
             </p>
