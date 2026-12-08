@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Trash2, Upload } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { money, type Product } from '@/lib/store';
 import { productPhotoTypes, uploadPublicImage } from '@/lib/imageUpload';

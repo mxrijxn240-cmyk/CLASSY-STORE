@@ -1512,13 +1512,19 @@ h1, h2, h3, h4 {
   gap: 18px;
 }
 
+/* Featured Collection cards use a short landscape image inside the slideshow */
+.home-slideshow-section .product-card-image {
+  aspect-ratio: 4 / 3;
+}
+
+/* Custom Wall Frames: tall portrait slide, whole picture visible */
 .frame-slideshow {
-  max-width: 760px;
+  width: 100%;
   margin: 0 auto;
 }
 .frame-slide {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   border-radius: 6px;
   overflow: hidden;
   background: var(--card-img-bg);
@@ -1528,7 +1534,7 @@ h1, h2, h3, h4 {
 .frame-slide img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .slideshow-wrap {
@@ -1826,6 +1832,19 @@ h1, h2, h3, h4 {
   body {
     overflow-x: hidden;
     max-width: 100vw;
+  }
+
+  /* Both slideshows stay inside the screen on small phones */
+  .home-slideshow-section .slideshow-track {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+    gap: 0;
+  }
+  .home-slideshow-section .product-card-image {
+    aspect-ratio: 4 / 3;
+  }
+  .frame-slideshow {
+    max-width: 100%;
   }
 
   .site-shell,
