@@ -40,8 +40,8 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [site, setSite] = useState<SiteSettings>(defaultSiteSettings);
   const [shopCategory, setShopCategory] = useState<CollectionFilter>('All');
-  const [searchQuery, setSearchQuery] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showExitToast, setShowExitToast] = useState(false);
 
   useEffect(() => {
     // Ensure dark theme is applied permanently and clean up any past theme mode
@@ -108,6 +108,40 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  // Browser back: on Home, first press warns, second press within 2s exits
+  useEffect(() => {
+    if (view !== 'home') return;
+    let armed = false;
+    let armTimer = 0;
+
+    const handlePopState = () => {
+      if (armed) {
+        window.history.back();
+        return;
+      }
+      window.history.pushState({ classyHomeGuard: true }, '', window.location.href);
+      armed = true;
+      setShowExitToast(true);
+      armTimer = window.setTimeout(() => {
+        armed = false;
+        setShowExitToast(false);
+      }, 2000);
+    };
+
+    window.history.replaceState({ classyHomeGuard: true }, '', window.location.href);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.clearTimeout(armTimer);
+    };
+  }, [view]);
+
+  useEffect(() => {
+    if (!showExitToast) return;
+    const timer = window.setTimeout(() => setShowExitToast(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [showExitToast]);
+
   const cartCount = cart.reduce((total, line) => total + line.quantity, 0);
   const subtotal = cart.reduce((total, line) => total + line.product.price * line.quantity, 0);
 
@@ -170,6 +204,8 @@ export default function App() {
           <span>{notice}</span>
         </div>
       )}
+
+      {showExitToast && <div className="exit-toast">Press back again to exit</div>}
 
       {/* Floating WhatsApp Button (Subtle & Non-Intrusive) */}
       <a
@@ -279,8 +315,6 @@ export default function App() {
           addToCart={addToCart}
           initialCategory={shopCategory}
           navigate={navigate}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
         />
       )}
 
@@ -672,96 +706,57 @@ function Shop({
   addToCart,
   initialCategory = 'All',
   navigate,
-  searchQuery,
-  setSearchQuery,
 }: {
   products: Product[];
   openProduct: (product: Product) => void;
   addToCart: (product: Product) => void;
   initialCategory?: CollectionFilter;
   navigate: (view: View) => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
 }) {
-  const [category, setCategory] = useState<CollectionFilter>(initialCategory);
+  const category = initialCategory;
 
   const filtered = useMemo(() => {
     return products.filter((product) => {
-      const matchesCategory =
-        category === 'All'
-          ? true
-          : category === 'Featured'
-          ? product.is_featured
-          : product.category === category;
-
-      const query = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        query === '' ||
-        product.name.toLowerCase().includes(query) ||
-        product.brand.toLowerCase().includes(query) ||
-        product.scale.toLowerCase().includes(query) ||
-        product.description.toLowerCase().includes(query);
-
-      return matchesCategory && matchesSearch;
+      return category === 'All'
+        ? true
+        : category === 'Featured'
+        ? product.is_featured
+        : product.category === category;
     });
-  }, [products, category, searchQuery]);
+  }, [products, category]);
+
+  const heading =
+    category === 'All'
+      ? 'All Products'
+      : category === 'Diecast Car'
+      ? 'Diecast Model Cars'
+      : category === 'Car Frame'
+      ? 'Car Wall Frames'
+      : category === 'Featured'
+      ? 'Featured Models'
+      : 'Wall Poster Frames';
+
+  const subheading =
+    category === 'Diecast Car'
+      ? 'Detailed metal miniatures with opening doors and working steering.'
+      : category === 'Car Frame'
+      ? 'Real miniature cars mounted in ready-to-hang wall frames.'
+      : category === 'Featured'
+      ? 'Hand-picked favourites from our current collection.'
+      : category === 'Frame'
+      ? 'Automotive art panels and prints for modern rooms.'
+      : 'Every model and frame, ready for safe dispatch across India.';
 
   return (
     <main className="section-lux">
       <div className="container-lux">
-        <button
-          className="btn-outline"
-          onClick={() => navigate('home')}
-          style={{ marginBottom: '28px', padding: '8px 16px', fontSize: '12px' }}
-        >
-          <ChevronLeft size={14} /> Back to Home
+        <button className="back-home-btn" onClick={() => navigate('home')}>
+          <ChevronLeft size={16} /> Back to Home
         </button>
 
         <div style={{ marginBottom: '32px' }}>
-          <span className="kicker">Catalog</span>
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>
-            {category === 'All'
-              ? 'All Products'
-              : category === 'Diecast Car'
-              ? 'Diecast Model Cars'
-              : category === 'Car Frame'
-              ? 'Car Wall Frames'
-              : category === 'Featured'
-              ? 'Featured Models'
-              : 'Wall Poster Frames'}
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '6px' }}>
-            Showing {filtered.length} curated {filtered.length === 1 ? 'item' : 'items'} ready for safe dispatch.
-          </p>
-        </div>
-
-        {/* Filter & Search Controls */}
-        <div className="filter-row">
-          <div className="search-box-clean">
-            <Search size={15} style={{ color: 'var(--text-dim)' }} />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by model (Porsche, Ferrari, F1, 1:18)..."
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} aria-label="Clear search">
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          <div className="category-tabs-clean">
-            {(['All', 'Diecast Car', 'Car Frame', 'Featured'] as CollectionFilter[]).map((tab) => (
-              <button
-                key={tab}
-                className={`tab-btn ${category === tab ? 'active' : ''}`}
-                onClick={() => setCategory(tab)}
-              >
-                {tab === 'All' ? 'All' : tab === 'Diecast Car' ? 'Cars' : tab === 'Car Frame' ? 'Wall Frames' : 'Featured'}
-              </button>
-            ))}
-          </div>
+          <h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>{heading}</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '6px' }}>{subheading}</p>
         </div>
 
         {/* Products Grid */}
@@ -786,21 +781,10 @@ function Shop({
               border: '1px solid var(--border)',
             }}
           >
-            <Search size={28} style={{ color: 'var(--gold)', margin: '0 auto 12px' }} />
-            <h3 style={{ fontSize: '18px' }}>No models found</h3>
+            <h3 style={{ fontSize: '18px' }}>Nothing here yet</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '6px' }}>
-              Try searching with different keywords like "Porsche", "Ferrari", or "Frame".
+              New pieces are added to this collection soon. Check back shortly.
             </p>
-            <button
-              className="btn-outline"
-              onClick={() => {
-                setSearchQuery('');
-                setCategory('All');
-              }}
-              style={{ marginTop: '16px' }}
-            >
-              Reset Filters
-            </button>
           </div>
         )}
       </div>
