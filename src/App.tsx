@@ -164,6 +164,16 @@ const cameFrom = useRef<{ view: View; category: any } | null>(null);
     setView('product');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const goBack = () => {
+  const from = cameFrom.current;
+  if (from) {
+    setShopCategory(from.category);
+    setView(from.view);
+    window.scrollTo({ top: 0 });
+  } else {
+    navigate('shop');
+  }
+};
 
   const addToCart = (product: Product, quantity = 1) => {
     if (!product.is_available || product.stock_quantity < 1) return;
