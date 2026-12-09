@@ -144,7 +144,7 @@ export default function App() {
 
   const cartCount = cart.reduce((total, line) => total + line.quantity, 0);
   const subtotal = cart.reduce((total, line) => total + line.product.price * line.quantity, 0);
-
+const cameFrom = useRef<{ view: View; category: any } | null>(null);
   const navigate = (next: View) => {
     if (next === 'shop') setShopCategory('All');
     setView(next);
@@ -159,7 +159,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openProduct = (product: Product) => {
+  const openProduct = (product: Product) => {if (view !== 'product') cameFrom.current = { view, category: shopCategory };
     setSelectedProduct(product);
     setView('product');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -824,7 +824,16 @@ function ProductPage({
       <div className="container-lux">
         <button
           className="btn-outline"
-          onClick={() => (window.history.length > 1 ? window.history.back() : navigate('shop'))}
+          onClick={() => {
+  const from = cameFrom.current;
+  if (from) {
+    setShopCategory(from.category);
+    setView(from.view);
+    window.scrollTo({ top: 0 });
+  } else {
+    navigate('shop');
+  }
+}}
           style={{ marginBottom: '24px', padding: '8px 16px', fontSize: '12px' }}
         >
           <ChevronLeft size={14} /> Back to Products
