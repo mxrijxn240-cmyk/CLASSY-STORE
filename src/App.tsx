@@ -1411,7 +1411,7 @@ function Footer({ navigate, logoUrl, isAdmin }: { navigate: (view: View) => void
                 </a>
               </li>
               <li>
-                <a href="https://instagram.com/classy07._" target="_blank" rel="noreferrer">
+                <a href="https://instagram.com/c4_.classy" target="_blank" rel="noreferrer">
                   Instagram (@c4_.classy07)
                 </a>
               </li>
