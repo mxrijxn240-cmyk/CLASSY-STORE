@@ -1400,7 +1400,7 @@ function Footer({ navigate, logoUrl, isAdmin }: { navigate: (view: View) => void
               </li>
               <li>
                 <a href="https://instagram.com/classy07._" target="_blank" rel="noreferrer">
-                  Instagram (@classy07._)
+                  Instagram (@c4_.classy07)
                 </a>
               </li>
               <li><button onClick={() => navigate('admin')}>Admin</button></li>
