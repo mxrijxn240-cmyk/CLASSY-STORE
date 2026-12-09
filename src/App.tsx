@@ -836,7 +836,7 @@ function ProductPage({
 }}
           style={{ marginBottom: '24px', padding: '8px 16px', fontSize: '12px' }}
         >
-          <ChevronLeft size={14} /> Back to Products
+          <ChevronLeft size={14} /> Back
         </button>
 
         <div className="product-view-layout">
