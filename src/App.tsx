@@ -824,7 +824,7 @@ function ProductPage({
       <div className="container-lux">
         <button
           className="btn-outline"
-          onClick={() => navigate('shop')}
+          onClick={() => (window.history.length > 1 ? window.history.back() : navigate('shop'))}
           style={{ marginBottom: '24px', padding: '8px 16px', fontSize: '12px' }}
         >
           <ChevronLeft size={14} /> Back to Products
