@@ -809,10 +809,12 @@ function ProductPage({
   product,
   addToCart,
   navigate,
+  goBack,
 }: {
   product: Product;
   addToCart: (product: Product, quantity?: number) => void;
   navigate: (view: View) => void;
+  goBack: ()=>void;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
