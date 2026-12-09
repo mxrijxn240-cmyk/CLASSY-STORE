@@ -836,16 +836,7 @@ function ProductPage({
       <div className="container-lux">
         <button
           className="btn-outline"
-          onClick={() => {
-  const from = cameFrom.current;
-  if (from) {
-    setShopCategory(from.category);
-    setView(from.view);
-    window.scrollTo({ top: 0 });
-  } else {
-    navigate('shop');
-  }
-}}
+          onClick={goBack}
           style={{ marginBottom: '24px', padding: '8px 16px', fontSize: '12px' }}
         >
           <ChevronLeft size={14} /> Back
