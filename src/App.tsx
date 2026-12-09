@@ -329,7 +329,7 @@ const cameFrom = useRef<{ view: View; category: any } | null>(null);
       )}
 
       {view === 'product' && selectedProduct && (
-        <ProductPage product={selectedProduct} addToCart={addToCart} navigate={navigate} />
+        <ProductPage product={selectedProduct} addToCart={addToCart} navigate={navigate} goBack={goBack} />
       )}
 
       {view === 'cart' && (
