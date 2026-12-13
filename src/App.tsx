@@ -1350,14 +1350,29 @@ function Confirmation({ order, navigate }: { order: Order; navigate: (view: View
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a
-            href={whatsappLink(message)}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-gold"
-            style={{ width: '100%', boxSizing: 'border-box' }}
-          >
-            <MessageCircle size={15} /> Confirm via WhatsApp
-          </a>
+  href={whatsappLink(message)}
+  target="_blank"
+  rel="noreferrer"
+  className="btn-gold"
+  style={{
+    width: '100%',
+    boxSizing: 'border-box',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '10px',
+    padding: '18px',
+    fontSize: '16px',
+    fontWeight: 700,
+    color: '#06251A',
+    background: 'linear-gradient(135deg, #3BE477, #1FB85A)',
+    border: 'none',
+    borderRadius: '14px',
+    boxShadow: '0 8px 24px rgba(37, 211, 102, 0.35)'
+  }}
+>
+  <MessageCircle size={20} /> Confirm Payment via WhatsApp
+</a>
 
           <button className="btn-outline" onClick={() => navigate('shop')} style={{ width: '100%' }}>
             Back to Catalog
