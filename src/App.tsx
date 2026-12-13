@@ -642,7 +642,7 @@ function ProductCardItem({
         <span className="card-price">{money(product.price)}</span>
         <div className="product-card-actions">
           <button type="button" className="card-view-button" onClick={(event) => { event.stopPropagation(); openProduct(product); }}>View Product</button>
-          <button type="button" className="card-add-button" onClick={(event) => { event.stopPropagation(); addToCart(product); }} disabled={!inStock}>Add to Cart</button>
+          <button type="button" className="card-add-button" onClick={(event) => { event.stopPropagation(); addToCart(product); }} disabled={!inStock}>{inStock ? 'Add to Cart' : 'Sold Out'}</button>
         </div>
       </div>
     </article>
