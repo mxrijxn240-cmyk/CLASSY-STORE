@@ -1305,8 +1305,7 @@ function Checkout({
    CONFIRMATION VIEW
    ========================================================================= */
 function Confirmation({ order, navigate }: { order: Order; navigate: (view: View) => void }) {
-  const message = `CLASSY ORDER #${order.order_number}\nName: ${order.customer_name}\nPhone: ${order.phone}\nItems: ${(order.lines ?? []).map((l) => `${l.product.name} x${l.quantity}`).join(', ')}\nTotal: ${money(order.total)}`;
-
+  const message = `Payment for: #${order.order_number}`;
   return (
     <main className="section-lux" style={{ textAlign: 'center' }}>
       <div className="container-lux" style={{ maxWidth: '540px', margin: '0 auto' }}>
